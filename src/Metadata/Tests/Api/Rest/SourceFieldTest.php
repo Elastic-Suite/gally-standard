@@ -36,7 +36,7 @@ class SourceFieldTest extends AbstractEntityTestWithUpdate
     private const PRODUCT_FLAG_SOURCE_FIELD_ID = 900021;
     private const PRODUCT_MATERIAL_SOURCE_FIELD_ID = 900013;
 
-    private const CATEGORY_METADATA_ID = 5;
+    private const CATEGORY_METADATA_ID = 900031;
     private const LENGTH_SOURCE_FIELD_ID = 10003;
     private const IS_NEW_SOURCE_FIELD_ID = 10008;
     private const TAGS_SOURCE_FIELD_ID = 10009;

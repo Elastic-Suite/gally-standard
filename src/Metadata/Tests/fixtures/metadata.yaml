@@ -4,9 +4,11 @@ Gally\Metadata\Entity\Metadata:
         entity: product
         isSystem: true
     category:
+        id: 900031
         entity: category
         isSystem: true
     tracking_event:
+        id: 900032
         entity: tracking_event
         isSystem: true
         isInternal: true
