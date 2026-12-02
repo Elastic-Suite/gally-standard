@@ -31,18 +31,17 @@ use Gally\Metadata\Repository\MetadataRepository;
  */
 class SessionTransformProvisioner extends AbstractTransformProvisioner
 {
-    public const TRANSFORM_ID_PREFIX = 'tracking_session_';
     private const DEFAULT_SCHEDULE_PERIOD = 5;
 
     public function __construct(
         TransformRepositoryInterface $transformRepository,
-        private IndexSettingsInterface $indexSettings,
+        IndexSettingsInterface $indexSettings,
         private IndexOperation $indexOperation,
         private MetadataRepository $metadataRepository,
         private ConfigurationManager $configurationManager,
         private DataStreamRepositoryInterface $dataStreamRepository,
     ) {
-        parent::__construct($transformRepository);
+        parent::__construct($transformRepository, $indexSettings);
     }
 
     public function getType(): string
@@ -50,13 +49,10 @@ class SessionTransformProvisioner extends AbstractTransformProvisioner
         return 'tracking_session';
     }
 
-    public function getTransformId(LocalizedCatalog $localizedCatalog): string
-    {
-        return self::TRANSFORM_ID_PREFIX . $localizedCatalog->getCode();
-    }
-
     public function createOrUpdate(LocalizedCatalog $localizedCatalog): string
     {
+        $this->removeLegacyTransform($localizedCatalog);
+
         $sourceIndex = $this->getSourceIndex($localizedCatalog);
         $targetAlias = $this->indexSettings->getIndexAliasFromIdentifier('tracking_session', $localizedCatalog);
         $targetIndices = $this->indexOperation->findIndicesByAlias($targetAlias);

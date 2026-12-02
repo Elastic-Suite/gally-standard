@@ -84,6 +84,33 @@ class SessionTransformProvisionerTest extends AbstractTestCase
         $this->assertSame($before[0]->getName(), $after[0]->getName());
     }
 
+    /**
+     * @depends testCreateOrUpdateReusesTheExistingIndexInsteadOfCreatingANewOne
+     */
+    public function testCreateOrUpdateRemovesTheLegacyTransform(): void
+    {
+        $transformRepository = static::getContainer()->get(TransformRepositoryInterface::class);
+        self::$provisioner->createOrUpdate(self::$localizedCatalog);
+        $current = $this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog));
+        $transformRepository->createOrUpdate(new Transform(
+            id: 'tracking_session_b2c_en',
+            sourceIndex: $current->getSourceIndex(),
+            targetIndex: $current->getTargetIndex(),
+            groups: $current->getGroups(),
+            aggregations: $current->getAggregations(),
+            continuous: true,
+            description: $current->getDescription(),
+            schedule: $current->getSchedule(),
+            dataSelectionQuery: $current->getDataSelectionQuery(),
+        ));
+        $this->assertTrue($this->transformExists('tracking_session_b2c_en'));
+
+        self::$provisioner->createOrUpdate(self::$localizedCatalog);
+
+        $this->assertFalse($this->transformExists('tracking_session_b2c_en'));
+        $this->assertTrue($this->transformExists(self::$provisioner->getTransformId(self::$localizedCatalog)));
+    }
+
     public function testSearchesResultsCountIsTheAverageOfSearchesWithoutFilters(): void
     {
         self::$provisioner->createOrUpdate(self::$localizedCatalog);
@@ -145,6 +172,14 @@ class SessionTransformProvisionerTest extends AbstractTestCase
         self::$provisioner->remove(self::$localizedCatalog);
 
         $this->assertFalse(self::$provisioner->isHealthy(self::$localizedCatalog));
+    }
+
+    private function transformExists(string $transformId): bool
+    {
+        return \in_array($transformId, array_map(
+            fn (Transform $transform) => $transform->getId(),
+            static::getContainer()->get(TransformRepositoryInterface::class)->findAll()
+        ), true);
     }
 
     private function findTransform(string $transformId): Transform

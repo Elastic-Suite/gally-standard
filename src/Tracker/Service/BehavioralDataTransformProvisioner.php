@@ -31,18 +31,17 @@ use Gally\Metadata\Repository\MetadataRepository;
  */
 class BehavioralDataTransformProvisioner extends AbstractTransformProvisioner
 {
-    public const TRANSFORM_ID_PREFIX = 'behavioral_data_';
     private const DEFAULT_SCHEDULE_PERIOD = 5;
 
     public function __construct(
         TransformRepositoryInterface $transformRepository,
-        private readonly IndexSettingsInterface $indexSettings,
+        IndexSettingsInterface $indexSettings,
         private readonly IndexOperation $indexOperation,
         private readonly MetadataRepository $metadataRepository,
         private readonly DataStreamRepositoryInterface $dataStreamRepository,
         private readonly ConfigurationManager $configurationManager,
     ) {
-        parent::__construct($transformRepository);
+        parent::__construct($transformRepository, $indexSettings);
     }
 
     public function getType(): string
@@ -50,13 +49,10 @@ class BehavioralDataTransformProvisioner extends AbstractTransformProvisioner
         return 'behavioral_data';
     }
 
-    public function getTransformId(LocalizedCatalog $localizedCatalog): string
-    {
-        return self::TRANSFORM_ID_PREFIX . $localizedCatalog->getCode();
-    }
-
     public function createOrUpdate(LocalizedCatalog $localizedCatalog): string
     {
+        $this->removeLegacyTransform($localizedCatalog);
+
         $transformId = $this->getTransformId($localizedCatalog);
         $targetAlias = $this->indexSettings->getIndexAliasFromIdentifier('behavioral_data', $localizedCatalog);
         $targetIndices = $this->indexOperation->findIndicesByAlias($targetAlias);

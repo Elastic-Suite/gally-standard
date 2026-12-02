@@ -15,12 +15,20 @@ declare(strict_types=1);
 namespace Gally\Index\Service\Transform;
 
 use Gally\Catalog\Entity\LocalizedCatalog;
+use Gally\Index\Api\IndexSettingsInterface;
 use Gally\Index\Repository\Transform\TransformRepositoryInterface;
 
 abstract class AbstractTransformProvisioner implements TransformProvisionerInterface
 {
-    public function __construct(protected readonly TransformRepositoryInterface $transformRepository)
+    public function __construct(
+        protected readonly TransformRepositoryInterface $transformRepository,
+        protected readonly IndexSettingsInterface $indexSettings,
+    ) {
+    }
+
+    public function getTransformId(LocalizedCatalog $localizedCatalog): string
     {
+        return $this->indexSettings->createTransformNameFromIdentifier($this->getType(), $localizedCatalog);
     }
 
     /**
@@ -42,8 +50,19 @@ abstract class AbstractTransformProvisioner implements TransformProvisionerInter
 
     public function remove(LocalizedCatalog $localizedCatalog): void
     {
-        $transformId = $this->getTransformId($localizedCatalog);
+        $this->stopAndDelete($this->getTransformId($localizedCatalog));
+    }
 
+    /**
+     * Transform ids used to be built without the index prefix: the legacy transform would keep writing into the same target index.
+     */
+    protected function removeLegacyTransform(LocalizedCatalog $localizedCatalog): void
+    {
+        $this->stopAndDelete(\sprintf('%s_%s', $this->getType(), $localizedCatalog->getCode()));
+    }
+
+    private function stopAndDelete(string $transformId): void
+    {
         try {
             $this->transformRepository->stop($transformId);
         } catch (\Exception) {

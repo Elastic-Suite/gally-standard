@@ -139,7 +139,7 @@ class SessionIndexRolloverManagerTest extends AbstractTestCase
             $sessionIndices,
             fn (?string $newest, $index) => null === $newest || $index->getName() > $newest ? $index->getName() : $newest
         );
-        $transformId = SessionTransformProvisioner::TRANSFORM_ID_PREFIX . self::$localizedCatalog->getCode();
+        $transformId = static::getContainer()->get(SessionTransformProvisioner::class)->getTransformId(self::$localizedCatalog);
         $transforms = array_filter(
             static::getContainer()->get(TransformRepositoryInterface::class)->findAll(),
             fn ($candidate) => $candidate->getId() === $transformId

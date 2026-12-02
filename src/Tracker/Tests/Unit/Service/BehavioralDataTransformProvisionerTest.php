@@ -67,7 +67,10 @@ class BehavioralDataTransformProvisionerTest extends AbstractTestCase
     {
         $transformId = self::$provisioner->createOrUpdate(self::$localizedCatalog);
 
-        $this->assertSame(BehavioralDataTransformProvisioner::TRANSFORM_ID_PREFIX . 'b2c_en', $transformId);
+        $this->assertSame(
+            static::getContainer()->get(IndexSettingsInterface::class)->createTransformNameFromIdentifier('behavioral_data', self::$localizedCatalog),
+            $transformId
+        );
         $this->assertSame('behavioral_data', self::$provisioner->getType());
         $indices = self::$indexOperation->findIndicesByAlias(self::$behavioralDataAlias);
         $this->assertCount(1, $indices);
@@ -100,7 +103,7 @@ class BehavioralDataTransformProvisionerTest extends AbstractTestCase
     {
         $transport = static::getContainer()->get(Client::class)->transport;
 
-        $transform = $this->findTransform(BehavioralDataTransformProvisioner::TRANSFORM_ID_PREFIX . 'b2c_en');
+        $transform = $this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog));
         $this->assertNotNull($transform->getDataSelectionQuery());
         $response = $transport->resultOrFuture(
             $transport->performRequest('POST', '/_plugins/_transform/_preview', [], ['transform' => $transform->toArray()]),
@@ -128,6 +131,32 @@ class BehavioralDataTransformProvisionerTest extends AbstractTestCase
     }
 
     /**
+     * @depends testCreateOrUpdateReusesTheExistingIndexInsteadOfCreatingANewOne
+     */
+    public function testCreateOrUpdateRemovesTheLegacyTransform(): void
+    {
+        $transformRepository = static::getContainer()->get(TransformRepositoryInterface::class);
+        $current = $this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog));
+        $transformRepository->createOrUpdate(new Transform(
+            id: 'behavioral_data_b2c_en',
+            sourceIndex: $current->getSourceIndex(),
+            targetIndex: $current->getTargetIndex(),
+            groups: $current->getGroups(),
+            aggregations: $current->getAggregations(),
+            continuous: true,
+            description: $current->getDescription(),
+            schedule: $current->getSchedule(),
+            dataSelectionQuery: $current->getDataSelectionQuery(),
+        ));
+        $this->assertNotNull($this->findTransform('behavioral_data_b2c_en'));
+
+        self::$provisioner->createOrUpdate(self::$localizedCatalog);
+
+        $this->assertNull($this->findTransform('behavioral_data_b2c_en'));
+        $this->assertNotNull($this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog)));
+    }
+
+    /**
      * @depends testTransformAggregatesProductViewsAndOrdersPerEntityAndDay
      * @depends testCreateOrUpdateReusesTheExistingIndexInsteadOfCreatingANewOne
      */
@@ -136,7 +165,7 @@ class BehavioralDataTransformProvisionerTest extends AbstractTestCase
         self::$provisioner->remove(self::$localizedCatalog);
 
         $this->assertFalse(self::$provisioner->isHealthy(self::$localizedCatalog));
-        $this->assertNull($this->findTransform(BehavioralDataTransformProvisioner::TRANSFORM_ID_PREFIX . 'b2c_en'));
+        $this->assertNull($this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog)));
     }
 
     private function findTransform(string $transformId): ?Transform

@@ -137,7 +137,7 @@ class BehavioralDataIndexRolloverManagerTest extends AbstractTestCase
             $behavioralDataIndices,
             fn (?string $newest, $index) => null === $newest || $index->getName() > $newest ? $index->getName() : $newest
         );
-        $transformId = BehavioralDataTransformProvisioner::TRANSFORM_ID_PREFIX . self::$localizedCatalog->getCode();
+        $transformId = static::getContainer()->get(BehavioralDataTransformProvisioner::class)->getTransformId(self::$localizedCatalog);
         $transforms = array_filter(
             static::getContainer()->get(TransformRepositoryInterface::class)->findAll(),
             fn ($candidate) => $candidate->getId() === $transformId

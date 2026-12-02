@@ -43,7 +43,7 @@ class TransformStatusCommandTest extends AbstractTestCase
         ]);
 
         self::$localizedCatalog = static::getContainer()->get(LocalizedCatalogRepository::class)->findByCodeOrId('b2c_en');
-        self::$transformId = SessionTransformProvisioner::TRANSFORM_ID_PREFIX . self::$localizedCatalog->getCode();
+        self::$transformId = static::getContainer()->get(SessionTransformProvisioner::class)->getTransformId(self::$localizedCatalog);
         self::$transformRepository = static::getContainer()->get(TransformRepositoryInterface::class);
 
         self::createEntityElasticsearchDataStream('tracking_event', self::$localizedCatalog->getId());
