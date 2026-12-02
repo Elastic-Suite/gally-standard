@@ -86,6 +86,14 @@ interface IndexSettingsInterface
     public function createIndexTemplateNameFromIdentifier(string $identifier, LocalizedCatalog $localizedCatalog): string;
 
     /**
+     * Create a new transform name for an identifier (eg. tracking_session) by localized catalog.
+     *
+     * @param string           $identifier       Transform identifier
+     * @param LocalizedCatalog $localizedCatalog Localized catalog
+     */
+    public function createTransformNameFromIdentifier(string $identifier, LocalizedCatalog $localizedCatalog): string;
+
+    /**
      * Return the index aliases to set to a newly created index for an identifier (eg. product) by catalog.
      *
      * @param string                      $indexIdentifier  An index identifier

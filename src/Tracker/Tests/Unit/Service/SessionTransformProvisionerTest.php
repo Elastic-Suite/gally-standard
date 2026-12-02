@@ -17,6 +17,7 @@ namespace Gally\Tracker\Tests\Unit\Service;
 use Gally\Catalog\Entity\LocalizedCatalog;
 use Gally\Catalog\Repository\LocalizedCatalogRepository;
 use Gally\Index\Api\IndexSettingsInterface;
+use Gally\Index\Entity\Transform;
 use Gally\Index\Repository\Transform\TransformRepositoryInterface;
 use Gally\Index\Service\IndexOperation;
 use Gally\Test\AbstractTestCase;
@@ -60,6 +61,8 @@ class SessionTransformProvisionerTest extends AbstractTestCase
         self::deleteEntityElasticsearchTransforms('tracking_session', self::$localizedCatalog->getId());
         self::deleteEntityElasticsearchDataStreams('tracking_event', self::$localizedCatalog->getId());
         self::deleteEntityElasticsearchIndices('tracking_session', self::$localizedCatalog->getId());
+        self::deleteEntityElasticsearchTransforms('behavioral_data', self::$localizedCatalog->getId());
+        self::deleteEntityElasticsearchIndices('behavioral_data', self::$localizedCatalog->getId());
     }
 
     /**
@@ -81,11 +84,37 @@ class SessionTransformProvisionerTest extends AbstractTestCase
         $this->assertSame($before[0]->getName(), $after[0]->getName());
     }
 
+    /**
+     * @depends testCreateOrUpdateReusesTheExistingIndexInsteadOfCreatingANewOne
+     */
+    public function testCreateOrUpdateRemovesTheLegacyTransform(): void
+    {
+        $transformRepository = static::getContainer()->get(TransformRepositoryInterface::class);
+        self::$provisioner->createOrUpdate(self::$localizedCatalog);
+        $current = $this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog));
+        $transformRepository->createOrUpdate(new Transform(
+            id: 'tracking_session_b2c_en',
+            sourceIndex: $current->getSourceIndex(),
+            targetIndex: $current->getTargetIndex(),
+            groups: $current->getGroups(),
+            aggregations: $current->getAggregations(),
+            continuous: true,
+            description: $current->getDescription(),
+            schedule: $current->getSchedule(),
+            dataSelectionQuery: $current->getDataSelectionQuery(),
+        ));
+        $this->assertTrue($this->transformExists('tracking_session_b2c_en'));
+
+        self::$provisioner->createOrUpdate(self::$localizedCatalog);
+
+        $this->assertFalse($this->transformExists('tracking_session_b2c_en'));
+        $this->assertTrue($this->transformExists(self::$provisioner->getTransformId(self::$localizedCatalog)));
+    }
+
     public function testSearchesResultsCountIsTheAverageOfSearchesWithoutFilters(): void
     {
         self::$provisioner->createOrUpdate(self::$localizedCatalog);
-        $transform = static::getContainer()->get(TransformRepositoryInterface::class)
-            ->findAll()[0];
+        $transform = $this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog));
 
         $response = static::getContainer()->get(Client::class)->search([
             'index' => $transform->getSourceIndex(),
@@ -111,8 +140,7 @@ class SessionTransformProvisionerTest extends AbstractTestCase
     public function testSearchesAreSpellcheckedOnlyWhenAllTheSearchesOfTheTermAreSpellchecked(): void
     {
         self::$provisioner->createOrUpdate(self::$localizedCatalog);
-        $transform = static::getContainer()->get(TransformRepositoryInterface::class)
-            ->findAll()[0];
+        $transform = $this->findTransform(self::$provisioner->getTransformId(self::$localizedCatalog));
 
         $response = static::getContainer()->get(Client::class)->search([
             'index' => $transform->getSourceIndex(),
@@ -144,5 +172,24 @@ class SessionTransformProvisionerTest extends AbstractTestCase
         self::$provisioner->remove(self::$localizedCatalog);
 
         $this->assertFalse(self::$provisioner->isHealthy(self::$localizedCatalog));
+    }
+
+    private function transformExists(string $transformId): bool
+    {
+        return \in_array($transformId, array_map(
+            fn (Transform $transform) => $transform->getId(),
+            static::getContainer()->get(TransformRepositoryInterface::class)->findAll()
+        ), true);
+    }
+
+    private function findTransform(string $transformId): Transform
+    {
+        foreach (static::getContainer()->get(TransformRepositoryInterface::class)->findAll() as $transform) {
+            if ($transform->getId() === $transformId) {
+                return $transform;
+            }
+        }
+
+        $this->fail("Transform $transformId not found.");
     }
 }
