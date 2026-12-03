@@ -1,0 +1,29 @@
+Gally\Metadata\Entity\SourceFieldLabel:
+    product_name_b2c_fr:
+        source_field: '@product_name'
+        localized_catalog: '@catalog1_fr'
+        label: Nom
+    product_name_b2c_en:
+        source_field: '@product_name'
+        localized_catalog: '@catalog1_en'
+        label: Product name
+    product_name_b2b_fr:
+        source_field: '@product_name'
+        localized_catalog: '@catalog2_fr'
+        label: Nom B2B
+    product_name_b2b_en:
+        source_field: '@product_name'
+        localized_catalog: '@catalog2_en'
+        label: B2B product name
+    product_price_b2c_fr:
+        source_field: '@product_price'
+        localized_catalog: '@catalog1_fr'
+        label: Prix
+    product_price_b2b_en:
+        source_field: '@product_price'
+        localized_catalog: '@catalog2_en'
+        label: Price
+    product_stock_b2b_fr:
+        source_field: '@product_stock'
+        localized_catalog: '@catalog2_fr'
+        label: Stock

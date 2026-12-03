@@ -58,21 +58,28 @@ class SortingOptionsProvider
                     $resolvedLocalizedCatalog = $localizedCatalog
                         ?? $this->localizedCatalogRepository->findOneBy(['isDefault' => true]);
 
-                    $sourceFieldsById = [];
-                    foreach ($sortableSourceFields as $sf) {
-                        $sf->setLabels(new ArrayCollection());
-                        $sourceFieldsById[$sf->getId()] = $sf;
-                    }
                     $sfLabels = $this->sourceFieldLabelRepository->findBy([
                         'localizedCatalog' => $resolvedLocalizedCatalog,
                         'sourceField' => $sortableSourceFields,
                     ]);
+                    $labelsBySourceFieldId = [];
                     foreach ($sfLabels as $sfLabel) {
-                        $sfId = $sfLabel->getSourceField()->getId();
-                        if (isset($sourceFieldsById[$sfId])) {
-                            $sourceFieldsById[$sfId]->addLabel($sfLabel);
-                        }
+                        $labelsBySourceFieldId[$sfLabel->getSourceField()->getId()][] = $sfLabel;
                     }
+
+                    // Work on copies: the source fields can be managed entities whose labels
+                    // collection has orphan removal, so replacing it would delete their labels in
+                    // every other localized catalog on the next flush. setLabels() on the copy also
+                    // leaves each label pointing at its real source field (addLabel() would not).
+                    $sortableSourceFields = array_map(
+                        function (SourceField $sf) use ($labelsBySourceFieldId): SourceField {
+                            $copy = clone $sf;
+                            $copy->setLabels(new ArrayCollection($labelsBySourceFieldId[$sf->getId()] ?? []));
+
+                            return $copy;
+                        },
+                        $sortableSourceFields
+                    );
 
                     $sortOptions = [];
                     foreach ($sortableSourceFields as $sourceField) {
