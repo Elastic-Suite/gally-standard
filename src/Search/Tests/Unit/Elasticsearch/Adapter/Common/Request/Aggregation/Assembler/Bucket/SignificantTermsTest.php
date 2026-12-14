@@ -15,8 +15,10 @@ declare(strict_types=1);
 namespace Gally\Search\Tests\Unit\Elasticsearch\Adapter\Common\Request\Aggregation\Assembler\Bucket;
 
 use Gally\Search\Elasticsearch\Adapter\Common\Request\Aggregation\Assembler\Bucket\SignificantTerms as SignificantTermsAssembler;
+use Gally\Search\Elasticsearch\Adapter\Common\Request\Query\Assembler as QueryAssembler;
 use Gally\Search\Elasticsearch\Request\Aggregation\Bucket\SignificantTerms;
 use Gally\Search\Elasticsearch\Request\BucketInterface;
+use Gally\Search\Elasticsearch\Request\QueryInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -67,6 +69,23 @@ class SignificantTermsTest extends KernelTestCase
         $this->assertEquals(10, $aggregation['significant_terms']['min_doc_count']);
         $this->assertArrayNotHasKey('gnd', $aggregation['significant_terms']);
         $this->assertArrayHasKey('percentage', $aggregation['significant_terms']);
+    }
+
+    /**
+     * Build a significant term aggregation with a background filter.
+     */
+    public function testBackgroundFilterAggregationBuild(): void
+    {
+        $backgroundFilter = $this->getMockBuilder(QueryInterface::class)->getMock();
+        $queryAssembler = $this->getMockBuilder(QueryAssembler::class)->disableOriginalConstructor()->getMock();
+        $queryAssembler->method('assembleQuery')->with($backgroundFilter)->willReturn(['exists' => ['field' => 'end_time']]);
+        $aggBuilder = new SignificantTermsAssembler($queryAssembler);
+        $bucket = new SignificantTerms('aggregationName', 'fieldName', backgroundFilter: $backgroundFilter);
+
+        $aggregation = $aggBuilder->assembleAggregation($bucket);
+
+        $this->assertEquals(['exists' => ['field' => 'end_time']], $aggregation['significant_terms']['background_filter']);
+        $this->assertArrayNotHasKey('background_filter', (new SignificantTermsAssembler($queryAssembler))->assembleAggregation(new SignificantTerms('aggregationName', 'fieldName'))['significant_terms']);
     }
 
     /**

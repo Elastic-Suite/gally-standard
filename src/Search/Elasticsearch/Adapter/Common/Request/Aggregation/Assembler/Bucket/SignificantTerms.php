@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace Gally\Search\Elasticsearch\Adapter\Common\Request\Aggregation\Assembler\Bucket;
 
+use Gally\Exception\LogicException;
 use Gally\Search\Elasticsearch\Adapter\Common\Request\Aggregation\AssemblerInterface;
+use Gally\Search\Elasticsearch\Adapter\Common\Request\Query\Assembler as QueryAssembler;
 use Gally\Search\Elasticsearch\Request\Aggregation\Bucket\SignificantTerms as SignificantTermsBucket;
 use Gally\Search\Elasticsearch\Request\AggregationInterface;
 use Gally\Search\Elasticsearch\Request\BucketInterface;
@@ -24,6 +26,13 @@ use Gally\Search\Elasticsearch\Request\BucketInterface;
  */
 class SignificantTerms implements AssemblerInterface
 {
+    /**
+     * @param ?QueryAssembler $queryAssembler query assembler, needed for a background filter
+     */
+    public function __construct(private ?QueryAssembler $queryAssembler = null)
+    {
+    }
+
     public function assembleAggregation(AggregationInterface $aggregation): array
     {
         if (BucketInterface::TYPE_SIGNIFICANT_TERMS !== $aggregation->getType()) {
@@ -37,6 +46,13 @@ class SignificantTerms implements AssemblerInterface
             'min_doc_count' => $aggregation->getMinDocCount(),
             $aggregation->getAlgorithm() => new \stdClass(),
         ];
+
+        if (null !== $aggregation->getBackgroundFilter()) {
+            if (null === $this->queryAssembler) {
+                throw new LogicException('A query assembler is needed to assemble the background filter of a significant terms aggregation.');
+            }
+            $aggregationParams['background_filter'] = $this->queryAssembler->assembleQuery($aggregation->getBackgroundFilter());
+        }
 
         return ['significant_terms' => $aggregationParams];
     }
