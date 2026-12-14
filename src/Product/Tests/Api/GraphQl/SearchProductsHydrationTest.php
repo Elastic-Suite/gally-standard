@@ -176,7 +176,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
             price_as_nested { group_id original_price price is_discounted }
             price { group_id original_price price is_discounted }
             category_as_nested { id }
-            category { id uid name is_parent is_virtual is_blacklisted position }
+            category { id uid name is_assigned is_virtual is_blacklisted position }
         ATT;
 
         $productData = [
@@ -605,7 +605,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_1',
                             'uid' => 'one',
                             'name' => 'One',
-                            'is_parent' => true,
+                            'is_assigned' => true,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                         ],
@@ -613,7 +613,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_2',
                             'uid' => 'two',
                             'name' => 'Two',
-                            'is_parent' => false,
+                            'is_assigned' => false,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                             'position' => 1,
@@ -686,7 +686,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_1',
                             'uid' => 'one',
                             'name' => 'One',
-                            'is_parent' => true,
+                            'is_assigned' => true,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                             'position' => 1,
@@ -1101,7 +1101,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_1',
                             'uid' => 'one',
                             'name' => 'One',
-                            'is_parent' => true,
+                            'is_assigned' => true,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                         ],
@@ -1109,7 +1109,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_2',
                             'uid' => 'two',
                             'name' => 'Two',
-                            'is_parent' => false,
+                            'is_assigned' => false,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                             'position' => 1,
@@ -1182,7 +1182,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_1',
                             'uid' => 'one',
                             'name' => 'One',
-                            'is_parent' => true,
+                            'is_assigned' => true,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                             'position' => 1,
@@ -1589,7 +1589,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_1',
                             'uid' => 'one',
                             'name' => 'One',
-                            'is_parent' => true,
+                            'is_assigned' => true,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                         ],
@@ -1597,7 +1597,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_2',
                             'uid' => 'two',
                             'name' => 'Two',
-                            'is_parent' => false,
+                            'is_assigned' => false,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                             'position' => 1,
@@ -1662,7 +1662,7 @@ class SearchProductsHydrationTest extends AbstractTestCase
                             'id' => 'cat_1',
                             'uid' => 'one',
                             'name' => 'One',
-                            'is_parent' => true,
+                            'is_assigned' => true,
                             'is_virtual' => false,
                             'is_blacklisted' => false,
                             'position' => 1,

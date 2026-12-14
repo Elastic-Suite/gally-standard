@@ -43,6 +43,7 @@ class SignificantTerms extends AbstractBucket
      * @param int                    $size              Bucket size
      * @param int                    $minDocCount       Min doc count
      * @param string                 $algorithm         Algorithm used
+     * @param ?QueryInterface        $backgroundFilter  Background set of the significance (default: every document of the index)
      */
     public function __construct(
         string $name,
@@ -54,6 +55,7 @@ class SignificantTerms extends AbstractBucket
         private int $size = 0,
         private int $minDocCount = 5,
         private string $algorithm = self::ALGORITHM_GND,
+        private ?QueryInterface $backgroundFilter = null,
     ) {
         parent::__construct($name, $field, $childAggregations, $nestedPath, $filter, $nestedFilter);
 
@@ -87,5 +89,13 @@ class SignificantTerms extends AbstractBucket
     public function getAlgorithm(): string
     {
         return $this->algorithm;
+    }
+
+    /**
+     * Background set of the significance, null for every document of the index (nested documents included).
+     */
+    public function getBackgroundFilter(): ?QueryInterface
+    {
+        return $this->backgroundFilter;
     }
 }
