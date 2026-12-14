@@ -101,6 +101,8 @@ services:
     Gally\Search\Elasticsearch\Adapter\Common\Request\Aggregation\Assembler\Bucket\SignificantTerms:
         abstract: false
         lazy: true
+        arguments:
+            - '@Gally\Search\Elasticsearch\Adapter\Common\Request\Query\Assembler'
         tags:
             - { name: 'gally.search.request.aggregation.assembler', aggregationType: 'significantTermsBucket' }
     
