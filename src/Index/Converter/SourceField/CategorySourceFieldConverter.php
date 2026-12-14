@@ -87,7 +87,7 @@ class CategorySourceFieldConverter implements SourceFieldConverterInterface
                 'inherit' => ['is_searchable', 'is_used_in_spellcheck', 'search_weight'],
                 'explicit' => ['is_filterable' => false],
             ],
-            'is_parent' => ['type' => Mapping\FieldInterface::FIELD_TYPE_BOOLEAN],
+            'is_assigned' => ['type' => Mapping\FieldInterface::FIELD_TYPE_BOOLEAN],
             'is_virtual' => ['type' => Mapping\FieldInterface::FIELD_TYPE_BOOLEAN],
             'is_blacklisted' => ['type' => Mapping\FieldInterface::FIELD_TYPE_BOOLEAN],
             'position' => ['type' => Mapping\FieldInterface::FIELD_TYPE_INTEGER],

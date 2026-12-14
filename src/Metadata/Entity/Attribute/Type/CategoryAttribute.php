@@ -27,7 +27,7 @@ class CategoryAttribute extends AbstractStructuredAttribute implements Attribute
             'id' => ['class_type' => TextAttribute::class],
             'uid' => ['class_type' => TextAttribute::class],
             'name' => ['class_type' => TextAttribute::class],
-            'is_parent' => ['class_type' => BooleanAttribute::class],
+            'is_assigned' => ['class_type' => BooleanAttribute::class],
             'is_virtual' => ['class_type' => BooleanAttribute::class],
             'is_blacklisted' => ['class_type' => BooleanAttribute::class],
             'position' => ['class_type' => IntAttribute::class],
