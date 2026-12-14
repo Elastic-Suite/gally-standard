@@ -26,6 +26,7 @@ use Gally\Search\Elasticsearch\Request\ContainerConfigurationInterface;
 use Gally\Search\Elasticsearch\Request\QueryFactory;
 use Gally\Search\Elasticsearch\Request\QueryInterface;
 use Gally\Search\Service\GraphQl\FilterManager;
+use Gally\Search\Service\SearchContext;
 use Psr\Log\LoggerInterface;
 
 class RuleEngineManager
@@ -47,6 +48,7 @@ class RuleEngineManager
         private iterable $ruleTypeClasses,
         private $cacheTtl = self::CACHE_DEFAULT_TTL,
         private iterable $contextOperatorsProviders = [],
+        private ?SearchContext $searchContext = null,
     ) {
         $this->initRuleTypes();
     }
@@ -174,13 +176,16 @@ class RuleEngineManager
         );
     }
 
+    /**
+     * The price group is part of the key: a price condition becomes a filter on the price of the current price group.
+     */
     public function getRuleCacheKey(array $rule, LocalizedCatalog $localizedCatalog): string
     {
         return \sprintf(
             '%s_%s_%s',
             self::CACHE_KEY_PREFIX_RULE,
             $localizedCatalog->getCode(),
-            md5(json_encode($rule)),
+            md5(json_encode([$rule, $this->searchContext?->getPriceGroup()])),
         );
     }
 

@@ -24,6 +24,7 @@ services:
             $queryFactory: '@Gally\Search\Elasticsearch\Request\QueryFactory'
             $ruleTypeClasses: !tagged_iterator { tag: 'gally.rule_engine.rule_type' }
             $contextOperatorsProviders: !tagged_iterator { tag: 'gally.rule_engine.context_operators_provider' }
+            $searchContext: '@Gally\Search\Service\SearchContext'
 
     Gally\RuleEngine\Resolver\RuleEngineOperatorsResolver:
         arguments:
