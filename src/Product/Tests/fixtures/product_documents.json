@@ -39,14 +39,14 @@
             "id": "cat_1"
           },
           {
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Accessories",
             "category_uid": "Mw==",
             "id": "cat_3"
           },
           {
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Jewelry",
             "category_uid": "NQ==",
@@ -107,7 +107,7 @@
             "id": "cat_3"
           },
           {
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": "false",
             "name": "Belts",
             "category_uid": "NA==",
@@ -527,7 +527,7 @@
             "id": "cat_1",
             "uid": "one",
             "name": "One",
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": false,
             "is_blacklisted": false
           },
@@ -535,7 +535,7 @@
             "id": "cat_2",
             "uid": "two",
             "name": "Two",
-            "is_parent": false,
+            "is_assigned": false,
             "is_virtual": false,
             "is_blacklisted": false,
             "position": 1
@@ -587,7 +587,7 @@
             "id": "cat_1",
             "uid": "one",
             "name": "One",
-            "is_parent": true,
+            "is_assigned": true,
             "is_virtual": false,
             "is_blacklisted": false,
             "position": 1
