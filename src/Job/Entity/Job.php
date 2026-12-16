@@ -194,7 +194,7 @@ class Job
     #[Groups(['job:read', 'job:write'])]
     private ?File $file = null;
 
-    /** @var Collection&iterable<Log> */
+    /** @var Collection<int, Log> */
     #[Groups(['job:read'])]
     private Collection $logs;
 

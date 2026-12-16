@@ -114,7 +114,7 @@ class DataStream
     #[Groups(['list', 'details', 'create'])]
     private string $name;
 
-    /** @var Collection&iterable<Index> */
+    /** @var Collection<int, Index> */
     private Collection $indices; // Not in serialization context because api platform is not able to get non orm entities.
 
     #[Groups(['list', 'details'])]

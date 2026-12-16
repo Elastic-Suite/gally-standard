@@ -126,11 +126,10 @@ class LocalizedCatalog
         $this->currency = $currency;
     }
 
-    /**
-     * It's important to keep the getter for isDefault property,
-     * otherwise Api Platform will be not able to get the value in the response,
-     * in other words don't rename by IsDefault().
-     */
+    // It's important to keep the getter for isDefault property,
+    // otherwise Api Platform will be not able to get the value in the response,
+    // in other words don't rename by IsDefault().
+    // A plain comment, not a docblock: API Platform would publish a docblock as the field description.
     public function getIsDefault(): bool
     {
         return $this->isDefault;

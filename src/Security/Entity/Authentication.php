@@ -43,10 +43,9 @@ use Gally\Security\Resolver\AuthenticationMutationResolver;
 )]
 class Authentication
 {
-    /**
-     * The id is not stored anywhere, it has been created because it is mandatory for ApiResources.
-     * E-mail cannot be used as the identifier because of the dots in an e-mail.
-     */
+    // The id is not stored anywhere, it has been created because it is mandatory for ApiResources.
+    // E-mail cannot be used as the identifier because of the dots in an e-mail.
+    // A plain comment, not a docblock: API Platform would publish a docblock as the field description.
     #[ApiProperty(identifier: true)]
     private string $id;
 

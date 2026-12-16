@@ -61,7 +61,7 @@ class Catalog
     #[Groups('catalog:read')]
     private string $name;
 
-    /** @var Collection&iterable<LocalizedCatalog> */
+    /** @var Collection<int, LocalizedCatalog> */
     #[Groups('catalog:read')]
     private Collection $localizedCatalogs;
 
