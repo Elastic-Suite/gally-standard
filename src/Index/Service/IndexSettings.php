@@ -115,6 +115,17 @@ class IndexSettings implements IndexSettingsInterface
     }
 
     /**
+     * Create a new transform name for an identifier (eg. tracking_session) by localized catalog.
+     *
+     * @param string           $identifier       Transform identifier
+     * @param LocalizedCatalog $localizedCatalog Localized catalog
+     */
+    public function createTransformNameFromIdentifier(string $identifier, LocalizedCatalog $localizedCatalog): string
+    {
+        return $this->getIndexAliasFromIdentifier($identifier, $localizedCatalog);
+    }
+
+    /**
      * Returns the index alias for an identifier (eg. product) by localized catalog.
      *
      * @param string                      $indexIdentifier  An index identifier
