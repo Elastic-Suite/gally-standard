@@ -160,6 +160,33 @@ class CategoryTreeTest extends AbstractTestCase
         );
     }
 
+    /**
+     * Without catalog, the names should be in the language of the default localized catalog whenever it is possible.
+     */
+    public function testGetCategoryTreeNamesWithoutCatalog(): void
+    {
+        self::loadFixture([
+            __DIR__ . '/../../fixtures/source_field.yaml',
+            __DIR__ . '/../../fixtures/metadata.yaml',
+            __DIR__ . '/../../fixtures/catalogs.yaml',
+            __DIR__ . '/../../fixtures/categories.yaml',
+            __DIR__ . '/../../fixtures/configurations_names.yaml',
+        ]);
+
+        $names = [];
+        foreach ($this->getCategoryTree() as $category) {
+            $names[$category['id']] = $category['name'];
+            foreach ($category['children'] ?? [] as $child) {
+                $names[$child['id']] = $child['name'];
+            }
+        }
+        ksort($names);
+
+        $expectedNames = ['one' => 'Chaises', 'two' => 'Pantalons', '3' => 'Tabourets', 'five' => 'Lights'];
+        ksort($expectedNames);
+        $this->assertSame($expectedNames, $names);
+    }
+
     protected function getCategoryTree(?string $catalogCode = null, ?string $localizedCatalogCode = null): array
     {
         $responseData = [];

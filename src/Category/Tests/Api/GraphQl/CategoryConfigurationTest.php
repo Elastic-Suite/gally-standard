@@ -16,6 +16,8 @@ namespace Gally\Category\Tests\Api\GraphQl;
 
 use Gally\Catalog\Repository\CatalogRepository;
 use Gally\Catalog\Repository\LocalizedCatalogRepository;
+use Gally\Category\Repository\CategoryConfigurationRepository;
+use Gally\Category\Repository\CategoryRepository;
 use Gally\Test\AbstractTestCase;
 use Gally\Test\ExpectedResponse;
 use Gally\Test\RequestGraphQlToTest;
@@ -84,6 +86,31 @@ class CategoryConfigurationTest extends AbstractTestCase
                 }
             )
         );
+    }
+
+    /**
+     * Without catalog, the name should be the same as in the category tree.
+     */
+    public function testGetNameWithoutCatalog(): void
+    {
+        self::loadFixture([
+            __DIR__ . '/../../fixtures/source_field.yaml',
+            __DIR__ . '/../../fixtures/metadata.yaml',
+            __DIR__ . '/../../fixtures/catalogs.yaml',
+            __DIR__ . '/../../fixtures/categories.yaml',
+            __DIR__ . '/../../fixtures/configurations_names.yaml',
+        ]);
+
+        $categoryRepository = static::getContainer()->get(CategoryRepository::class);
+        $configurationRepository = static::getContainer()->get(CategoryConfigurationRepository::class);
+
+        $names = [];
+        foreach (['one', 'two', '3', 'five'] as $categoryId) {
+            $category = $categoryRepository->find($categoryId);
+            $names[] = $configurationRepository->findOneMergedByContext($category, null, null)->getName();
+        }
+
+        $this->assertSame(['Chaises', 'Pantalons', 'Tabourets', 'Lights'], $names);
     }
 
     protected function getWithContextDataProvider(): iterable
