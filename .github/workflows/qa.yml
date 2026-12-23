@@ -7,7 +7,7 @@ on:
             - '[1-9].[0-9]+.x'
             - 'feature-[a-z]+'
 
-    pull_request_target:
+    pull_request:
         branches:
             - main
             - '[1-9].[0-9]+.x'
@@ -15,8 +15,6 @@ on:
 
 jobs:
     qa:
-        # Protect public workflows. To be removed when switching from pull_request_target to pull_request.
-        if: (github.event_name != 'pull_request') || contains(github.event.pull_request.labels.*.name, 'safe to test')
         name: Code-Quality-Checks
         runs-on: ubuntu-latest
 
