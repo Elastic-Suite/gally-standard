@@ -15,6 +15,11 @@ on:
         types: [review_requested, ready_for_review, synchronize]
     workflow_dispatch: ~
 
+# A new run on a pull request cancels the previous one. Other runs have their own group: they are never cancelled.
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: true
+
 jobs:
     tests:
         # Protect public workflows. To be removed when switching from pull_request_target to pull_request.
