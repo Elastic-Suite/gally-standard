@@ -15,7 +15,7 @@ on:
 
 jobs:
     qa:
-        # Protect public workflows. To be removed when switching from pull_request_target to pull_request.
+        # Protect public workflows. To be removed when switching from pull_request_target to pull_request. test
         if: (github.event_name != 'pull_request') || contains(github.event.pull_request.labels.*.name, 'safe to test')
         name: Code-Quality-Checks
         runs-on: ubuntu-latest
