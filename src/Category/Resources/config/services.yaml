@@ -9,6 +9,7 @@ services:
         arguments:
             - '@Doctrine\Persistence\ManagerRegistry'
             - '@Gally\Product\Service\ProductsSortingOptionsProvider'
+            - '@Gally\Catalog\Service\DefaultCatalogProvider'
         tags:
             - { name: doctrine.repository_service }
 

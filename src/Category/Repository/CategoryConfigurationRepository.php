@@ -20,6 +20,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Gally\Catalog\Entity\Catalog;
 use Gally\Catalog\Entity\LocalizedCatalog;
+use Gally\Catalog\Service\DefaultCatalogProvider;
 use Gally\Category\Entity\Category;
 use Gally\Product\Service\ProductsSortingOptionsProvider;
 
@@ -34,6 +35,7 @@ class CategoryConfigurationRepository extends ServiceEntityRepository
     public function __construct(
         ManagerRegistry $registry,
         private ProductsSortingOptionsProvider $sortingOptionsProvider,
+        private DefaultCatalogProvider $defaultCatalogProvider,
     ) {
         parent::__construct($registry, Category\Configuration::class);
     }
@@ -51,9 +53,13 @@ class CategoryConfigurationRepository extends ServiceEntityRepository
         $mergeExpr = $this->getMergeExpr($catalog, $localizedCatalog);
 
         $queryBuilder = $this->buildMergeQuery($mergeExpr)
-            ->addSelect('MAX(lc.name) as name')
             ->where('lc.category = :category')
             ->setParameter('category', $category);
+        if ($catalog) {
+            $queryBuilder->addSelect('MAX(lc.name) as name');
+        } else {
+            $this->addDefaultName($queryBuilder, $localizedCatalog ?: $this->defaultCatalogProvider->getDefaultLocalizedCatalog());
+        }
         $this->addContextFilter($queryBuilder, $catalog, $localizedCatalog);
         $results = $queryBuilder->getQuery()->getResult();
 
@@ -156,22 +162,12 @@ class CategoryConfigurationRepository extends ServiceEntityRepository
     {
         $exprBuilder = $this->getEntityManager()->getExpressionBuilder();
 
-        return $this->buildMergeQuery('g.%1$s')
-            ->leftJoin(
-                $this->getClassName(),
-                'defaultName',
-                Join::ON,
-                $exprBuilder->andX(
-                    $exprBuilder->eq('defaultName.category', 'lc.category'),
-                    $exprBuilder->eq('defaultName.localizedCatalog', ':localizedCatalogForName'),
-                )
-            )
+        $queryBuilder = $this->buildMergeQuery('g.%1$s')
             ->andWhere($exprBuilder->isNotNull('lc.localizedCatalog'))
-            ->andWhere($exprBuilder->isNotNull('lc.catalog'))
-            ->addSelect('MAX(case when defaultName.name is not null then defaultName.name else lc.name end) as name')
-            ->setParameter('localizedCatalogForName', $localizedCatalog)
-            ->getQuery()
-            ->getResult();
+            ->andWhere($exprBuilder->isNotNull('lc.catalog'));
+        $this->addDefaultName($queryBuilder, $localizedCatalog);
+
+        return $queryBuilder->getQuery()->getResult();
     }
 
     /**
@@ -238,6 +234,25 @@ class CategoryConfigurationRepository extends ServiceEntityRepository
             ->distinct();
 
         return $unusedConfiguration->getQuery()->getResult();
+    }
+
+    /**
+     * Select the name of the given localized catalog, or else a name in the same language, or else any name.
+     */
+    private function addDefaultName(QueryBuilder $queryBuilder, LocalizedCatalog $localizedCatalog): void
+    {
+        // DQL requires an ELSE: the empty string stands for "no name", so empty names are skipped too.
+        $nameIf = "NULLIF(MAX(CASE WHEN %s THEN lc.name ELSE '' END), '')";
+
+        $queryBuilder->innerJoin('lc.localizedCatalog', 'nameCatalog')
+            ->addSelect(
+                'COALESCE(' .
+                \sprintf($nameIf, 'nameCatalog.id = :nameCatalogId') . ', ' .
+                \sprintf($nameIf, 'SUBSTRING(nameCatalog.locale, 1, 3) = :languagePrefix') . ', ' .
+                'MAX(lc.name)) as name'
+            )
+            ->setParameter('nameCatalogId', $localizedCatalog->getId())
+            ->setParameter('languagePrefix', substr($localizedCatalog->getLocale(), 0, 3));
     }
 
     private function getMergeExpr(?Catalog $catalog, ?LocalizedCatalog $localizedCatalog): string

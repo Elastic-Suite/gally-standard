@@ -1,0 +1,60 @@
+# The default localized catalog is catalog1_fr. The alphabetically last name is only expected without a French one.
+Gally\Category\Entity\Category\Configuration:
+    # Named in the default localized catalog.
+    one_catalog1_fr:
+        category: '@categ1'
+        catalog: '@catalog1'
+        localizedCatalog: '@catalog1_fr'
+        name: 'Chaises'
+    one_catalog1_en:
+        category: '@categ1'
+        catalog: '@catalog1'
+        localizedCatalog: '@catalog1_en'
+        name: 'Seats'
+    # Missing from the default localized catalog, but named in another one with the same language.
+    two_catalog1_en:
+        category: '@categ2'
+        catalog: '@catalog1'
+        localizedCatalog: '@catalog1_en'
+        name: 'Trousers'
+    two_catalog2_fr:
+        category: '@categ2'
+        catalog: '@catalog2'
+        localizedCatalog: '@catalog2_fr'
+        name: 'Pantalons'
+    # Present in the default localized catalog, but without a name.
+    three_catalog1_fr:
+        category: '@categ3'
+        catalog: '@catalog1'
+        localizedCatalog: '@catalog1_fr'
+    three_catalog2_en:
+        category: '@categ3'
+        catalog: '@catalog2'
+        localizedCatalog: '@catalog2_en'
+        name: 'Stools'
+    three_catalog2_fr:
+        category: '@categ3'
+        catalog: '@catalog2'
+        localizedCatalog: '@catalog2_fr'
+        name: 'Tabourets'
+    three_catalog1_en:
+        category: '@categ3'
+        catalog: '@catalog1'
+        localizedCatalog: '@catalog1_en'
+        name: 'Work stools'
+    # Never named in the default language: an empty name does not count, the alphabetically last one is used.
+    five_catalog1_fr:
+        category: '@categ5'
+        catalog: '@catalog1'
+        localizedCatalog: '@catalog1_fr'
+        name: ''
+    five_catalog1_en:
+        category: '@categ5'
+        catalog: '@catalog1'
+        localizedCatalog: '@catalog1_en'
+        name: 'Lamps'
+    five_catalog2_en:
+        category: '@categ5'
+        catalog: '@catalog2'
+        localizedCatalog: '@catalog2_en'
+        name: 'Lights'
