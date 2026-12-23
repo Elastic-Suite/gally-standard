@@ -132,6 +132,11 @@ class AggregationBuilder
             $aggregationParams['nestedFilter'] = $nestedFilter;
         }
 
+        // Background set of a significant terms aggregation: a query, or filters as for the bucket filters.
+        if (\is_array($aggregationParams['backgroundFilter'] ?? null)) {
+            $aggregationParams['backgroundFilter'] = $this->createFilter($containerConfig, $aggregationParams['backgroundFilter']);
+        }
+
         return $this->aggregationFactory->create($aggregationType, $aggregationParams);
     }
 

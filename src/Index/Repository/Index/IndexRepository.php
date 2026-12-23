@@ -401,10 +401,10 @@ class IndexRepository implements IndexRepositoryInterface
                                 'norms' => false,
                                 'analyzer' => 'keyword',
                             ],
-                            'is_blacklisted' => [
+                            'is_assigned' => [
                                 'type' => 'boolean',
                             ],
-                            'is_parent' => [
+                            'is_blacklisted' => [
                                 'type' => 'boolean',
                             ],
                             'is_virtual' => [
